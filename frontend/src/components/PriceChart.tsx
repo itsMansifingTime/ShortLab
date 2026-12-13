@@ -33,7 +33,7 @@ export function PriceChart({ bars, symbol }: Props) {
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: '#66726a',
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'IBM Plex Mono, monospace',
         fontSize: 11,
       },
       grid: {

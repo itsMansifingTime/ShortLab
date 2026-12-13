@@ -3,7 +3,7 @@
 @theme {
   --font-sans: "Source Sans 3", "Source Sans Pro", ui-sans-serif, sans-serif;
   --font-display: "Syne", "Source Sans 3", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Research desk — cool mist paper, pine ink (not cream/terracotta, not neon terminal) */
   --color-terminal-bg: #dfe4df;
@@ -85,6 +85,14 @@ button {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+/* Dense tables: proportional sans with fixed-width figures — clearer than mono at small sizes */
+.table-num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: 0.01em;
 }
 
 @keyframes desk-in {
