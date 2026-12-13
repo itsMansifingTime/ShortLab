@@ -96,7 +96,9 @@ def _val(
     }
 
 
-# FAMI Dec 8–11 2026 — preliminary research case. Many fields remain null/estimate.
+# FAMI Dec 8–11 2026 — research case with sourced fundamentals + OHLC.
+# Primary sources: FY2025 Form 20-F, Mar 2026 interim, PR Newswire Dec 9 2026,
+# StockAnalysis daily OHLC / statistics (S&P Global).
 FAMI_INCIDENT = {
     "ticker": "FAMI",
     "company_name": "Farmmi Inc.",
@@ -105,97 +107,225 @@ FAMI_INCIDENT = {
     "spike_end": "2026-12-11T21:00:00+00:00",
     "status": "research",
     "notes": (
-        "Case study for ShortLab incident catalog. Extreme multi-day move with "
-        "construction-materials logistics PR on Dec 9. Official session close near "
-        "$2.25 reported by consolidated sources; after-hours / overnight prints "
-        "retraced toward ~$0.22-$0.38. Free Alpaca IEX prints diverged from SIP. "
-        "Do not treat as confirmed manipulation."
+        "Case study for ShortLab incident catalog. Dec 8 session already +273% "
+        "(close $0.38) before the Dec 9 04:00 ET PRNewswire logistics deal; "
+        "Dec 9 official high/close $2.25 (+494% day), then Dec 10 close $0.28 "
+        "(-88%) and Dec 11 close $0.23. Do not treat as confirmed manipulation."
     ),
-    "tags": ["nano_cap", "china_adr", "news_spike", "paper_short"],
+    "tags": ["nano_cap", "china_adr", "news_spike", "paper_short", "heavy_dilution"],
     "values": [
-        _val("ticker", "FAMI", "confirmed", "high", notes="NASDAQ listing"),
-        _val("company_name", "Farmmi Inc.", "confirmed", "high"),
-        _val("industry", "Packaged Foods / Consumer Staples", "estimate", "medium",
-             notes="Sector tags vary by data vendor"),
-        _val("country", "Cayman Islands / China ops", "estimate", "medium",
-             notes="Verify from latest 20-F before marking confirmed"),
-        _val("market_cap_pre_spike", None, "missing", notes="Leave null until verified pre-spike shares×price"),
-        _val("revenue", None, "missing"),
-        _val("profitable", None, "missing"),
-        _val("cash_reserves", None, "missing"),
-        _val("outstanding_debt", None, "missing"),
-        _val("dilution_history", None, "missing", notes="Check ATM / offerings in EDGAR"),
-        _val("reverse_split_history", None, "missing"),
-        _val("nasdaq_compliance", "unknown", "hypothesis", "low"),
-        _val("shares_outstanding", None, "missing"),
-        _val("public_float", None, "missing"),
-        _val("float_pct", None, "missing"),
-        _val("insider_ownership_pct", None, "missing"),
-        _val("institutional_ownership_pct", None, "missing"),
-        _val("major_shareholders", None, "missing"),
-        _val("management_voting_power_pct", None, "missing"),
-        _val("short_interest_pct", None, "missing"),
-        _val("borrow_fee_pct", None, "missing"),
-        _val("shares_available_to_borrow", None, "missing"),
+        _val("ticker", "FAMI", "confirmed", "high",
+             source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm",
+             notes="NASDAQ Capital Market Class A Ordinary Shares"),
+        _val("company_name", "Farmmi Inc.", "confirmed", "high",
+             source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm"),
+        _val("industry", "Packaged Foods / agricultural products + U.S. logistics", "confirmed", "high",
+             source_url="https://stockanalysis.com/stocks/fami/",
+             notes="20-F: edible fungi / ag trading; U.S. subsidiaries do warehousing/logistics"),
+        _val("country", "Cayman Islands (ops PRC / U.S. / Canada)", "confirmed", "high",
+             source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm",
+             notes="Exempted Cayman company; principal executive office Lishui, Zhejiang, PRC"),
         _val(
-            "baseline_price", 0.10, "estimate", "medium",
-            source_url="https://stockanalysis.com/stocks/fami/history/",
-            observed_at="2026-12-08",
-            notes="Dec 8 open ~$0.10 (prior session context); treat as estimate until SIP daily confirmed",
+            "market_cap_pre_spike", 2_244_755, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            observed_at="2026-12-07",
+            notes="22,447,548 shares out × Dec 7 close $0.10 (StockAnalysis). Share count is vendor current figure.",
         ),
         _val(
-            "peak_intraday", 2.25, "estimate", "medium",
+            "revenue", 27_971_360, "confirmed", "high",
+            source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm",
+            observed_at="2025-09-30",
+            available_at="2026-02-10",
+            notes="FY2025 ended Sep 30, 2025 total revenues $27.97M (down from $64.13M FY2024)",
+        ),
+        _val(
+            "profitable", False, "confirmed", "high",
+            source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm",
+            observed_at="2025-09-30",
+            notes="FY2025 net loss $(53.39)M",
+        ),
+        _val(
+            "cash_reserves", 249_252, "confirmed", "high",
+            source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226005284/fami_ex991.htm",
+            observed_at="2026-03-31",
+            notes="Cash and restricted cash $249,252 at Mar 31 2026 (unaudited). Sep 30 2025 was $804,098.",
+        ),
+        _val(
+            "outstanding_debt", 16_690_000, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            notes="StockAnalysis total debt ~$16.69M. FY2025 20-F text: promissory notes $2.5M + long-term loan $1.8M at Sep 30 2025 — use vendor total for current picture.",
+        ),
+        _val(
+            "dilution_history",
+            "Shares outstanding +708% YoY (StockAnalysis). Sep 30 2025: 5,481,874 ordinary shares (20-F). "
+            "Feb 6 2026: 13,811,335 Class A + 3,873 Class B. Jun 26 2026: 30,434,077 Class A (424B5). "
+            "Jun 29–30 2026: ~$3.0M underwritten public offering (PR). Current vendor shares out ~22.45M.",
+            "confirmed", "high",
+            source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226004094/fami_424b5.htm",
+        ),
+        _val(
+            "reverse_split_history", "Mar 17, 2025 reverse split 1-for-12 (StockAnalysis / S&P Global)",
+            "confirmed", "high",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            observed_at="2025-03-17",
+        ),
+        _val(
+            "nasdaq_compliance", "deficiency", "confirmed", "high",
+            source_url="https://www.prnewswire.com/news-releases/farmmi-receives-nasdaq-notification-regarding-minimum-bid-requirements-302527123.html",
+            observed_at="2026-08-11",
+            available_at="2026-08-12",
+            notes="Nasdaq minimum bid price deficiency letter dated Aug 11 2026 (PR Aug 12). Prior regain of compliance Apr 2025.",
+        ),
+        _val(
+            "shares_outstanding", 22_447_548, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            notes="Vendor current share class outstanding. Jun 26 2026 424B5 showed 30,434,077 Class A — reconcile before marking confirmed.",
+        ),
+        _val(
+            "public_float", 13_929_341, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            notes="StockAnalysis float 13.93M",
+        ),
+        _val(
+            "float_pct", 62.05, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            notes="13,929,341 / 22,447,548",
+        ),
+        _val(
+            "insider_ownership_pct", 21.46, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            notes="Vendor 'Owned by Insiders'. FY2025 20-F beneficial ownership table (Feb 6 2026) showed officers/directors ~0.03% / 0.14% voting — structure changed with later issuances.",
+        ),
+        _val(
+            "institutional_ownership_pct", 6.95, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+        ),
+        _val(
+            "major_shareholders",
+            "As of Feb 6 2026 20-F (≥5%): Alera Capital 1.00M (7.24%), Bravell Partners 1.00M (7.24%), "
+            "Cavora Holdings 1.00M (7.24%), Vanta Capital 0.98M (7.09%), UFIST Trading 0.83M (6.03%). "
+            "CEO Yefang Zhang: 82 Class A + 3,873 Class B.",
+            "confirmed", "high",
+            source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm",
+            observed_at="2026-02-06",
+        ),
+        _val(
+            "management_voting_power_pct", 0.14, "confirmed", "high",
+            source_url="https://www.sec.gov/Archives/edgar/data/1701261/000147793226000727/fami_20f.htm",
+            observed_at="2026-02-06",
+            notes="All directors/executives aggregate voting power 0.14% in Feb 6 2026 20-F table",
+        ),
+        _val(
+            "short_interest_pct", 8.26, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/statistics/",
+            notes="Short interest 1,151,736 / float 13,929,341 ≈ 8.26% of float. Vendor also shows 3.08% of shares out.",
+        ),
+        _val("borrow_fee_pct", None, "missing", notes="Broker locate / HTB fee — fill from broker UI"),
+        _val("shares_available_to_borrow", None, "missing", notes="Broker locate — fill from broker UI"),
+        _val(
+            "baseline_price", 0.10, "confirmed", "high",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            observed_at="2026-12-07",
+            available_at="2026-12-07T21:00:00+00:00",
+            notes="Dec 7 2026 close $0.10 (also Dec 8 open $0.10)",
+        ),
+        _val(
+            "peak_intraday", 2.25, "confirmed", "high",
             source_url="https://stockanalysis.com/stocks/fami/history/",
             observed_at="2026-12-09",
-            notes="Reported high/close region ~$2.25 on Dec 9; confirm with SIP tape",
+            notes="Dec 9 high $2.25",
         ),
         _val(
-            "peak_close", 2.25, "estimate", "medium",
+            "peak_close", 2.25, "confirmed", "high",
             source_url="https://stockanalysis.com/stocks/fami/history/",
             observed_at="2026-12-09T21:00:00+00:00",
             available_at="2026-12-09T21:00:00+00:00",
-            notes="Reported official close ~$2.25; Alpaca free IEX day close differed",
-        ),
-        _val("pct_appreciation", None, "missing", notes="Prefer calculated from confirmed peak/baseline"),
-        _val(
-            "relative_volume", 18.0, "estimate", "low",
-            notes="Vendor reports ~18× average on Dec 9 — unverified",
-        ),
-        _val("float_turnover", None, "missing"),
-        _val("halt_count", None, "missing"),
-        _val("time_to_peak_hours", None, "missing"),
-        _val(
-            "time_to_collapse_hours", 6.0, "estimate", "low",
-            notes="AH/overnight retrace hours after Dec 9 close — approximate",
+            notes="Dec 9 close $2.25 (+493.51% day). Alpaca free IEX day bars can diverge from consolidated.",
         ),
         _val(
-            "drawdown_from_peak_pct", -90.2, "estimate", "medium",
-            notes="From ~$2.25 peak toward ~$0.22 observed mark (2.25→0.22)",
+            "pct_appreciation", 2150.0, "confirmed", "high",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            notes="(2.25 / 0.10 - 1) × 100 from Dec 7 close to Dec 9 close",
         ),
-        _val("return_1d_pct", None, "missing"),
-        _val("return_3d_pct", None, "missing"),
-        _val("return_5d_pct", None, "missing"),
+        _val(
+            "relative_volume", 132.4, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            observed_at="2026-12-09",
+            notes="Dec 9 volume 300,966,678 ÷ mean Dec 1–7 volume excl. Dec 8 (~2.274M) ≈ 132×. 20-day avg is contaminated by the spike.",
+        ),
+        _val(
+            "float_turnover", 68.2, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            notes="(Dec 8 vol 648,878,335 + Dec 9 vol 300,966,678) / float 13,929,341 ≈ 68.2×",
+        ),
+        _val("halt_count", None, "missing", notes="Needs exchange halt tape / Nasdaq LULD log"),
+        _val(
+            "time_to_peak_hours", 30.0, "estimate", "low",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            notes="Approx calendar hours Dec 8 open → Dec 9 close (~1.5 sessions). Exact intraday peak time not sourced.",
+        ),
+        _val(
+            "time_to_collapse_hours", 24.0, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            notes="Dec 9 close $2.25 → Dec 10 close $0.28 (~1 session / ~24h)",
+        ),
+        _val(
+            "drawdown_from_peak_pct", -89.78, "confirmed", "high",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            observed_at="2026-12-11",
+            notes="(0.23 − 2.25) / 2.25 from Dec 9 close to Dec 11 close. Dec 11 low $0.19 ⇒ −91.6%.",
+        ),
+        _val(
+            "return_1d_pct", -87.56, "confirmed", "high",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            observed_at="2026-12-10",
+            notes="Dec 10 close $0.28 vs Dec 9 close $2.25",
+        ),
+        _val(
+            "return_3d_pct", -89.78, "estimate", "medium",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            observed_at="2026-12-11",
+            notes="Only +2 sessions after peak available as of Dec 11 close $0.23; labeled 3d as nearest available window",
+        ),
+        _val("return_5d_pct", None, "missing", notes="Window still open as of Dec 11 2026"),
         _val("return_10d_pct", None, "missing"),
         _val("return_30d_pct", None, "missing"),
         _val(
-            "announcement_datetime", "2026-12-09",
-            "estimate", "medium",
-            notes="Construction materials delivery / logistics PR dated Dec 9 2026",
+            "announcement_datetime", "2026-12-09T09:00:00+00:00",
+            "confirmed", "high",
+            source_url="https://www.prnewswire.com/news-releases/farmmi-subsidiary-signs-construction-materials-delivery-cooperation-agreement-expanding-its-logistics-services-into-the-construction-materials-sector-302961690.html",
+            observed_at="2026-12-09T09:00:00+00:00",
+            available_at="2026-12-09T09:00:00+00:00",
+            notes="PR Newswire Dec 9 2026, 04:00 ET. SuppChains × JWLONFLOOR construction-materials delivery agreement (effective Nov 25 2026).",
         ),
-        _val("catalyst_category", "contract", "estimate", "medium"),
         _val(
-            "spike_preceded_announcement", True, "hypothesis", "low",
-            notes="Dec 8 already large; Dec 9 continued — verify timestamps vs PR wire",
+            "catalyst_category", "contract", "confirmed", "high",
+            source_url="https://www.prnewswire.com/news-releases/farmmi-subsidiary-signs-construction-materials-delivery-cooperation-agreement-expanding-its-logistics-services-into-the-construction-materials-sector-302961690.html",
         ),
-        _val("announcement_financial_significance", "unknown", "hypothesis", "low"),
-        _val("social_media_attention", "unknown", "missing"),
+        _val(
+            "spike_preceded_announcement", True, "confirmed", "high",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
+            notes="Dec 8 already +273% (close $0.38) before Dec 9 04:00 ET PR",
+        ),
+        _val(
+            "announcement_financial_significance", "modest", "estimate", "medium",
+            source_url="https://www.prnewswire.com/news-releases/farmmi-subsidiary-signs-construction-materials-delivery-cooperation-agreement-expanding-its-logistics-services-into-the-construction-materials-sector-302961690.html",
+            notes="Logistics delivery cooperation; PR discloses no contract value / revenue guidance",
+        ),
+        _val(
+            "social_media_attention", "moderate", "estimate", "low",
+            source_url="https://www.tipranks.com/news/3-penny-stocks-to-watch-today-december-10",
+            notes="Appeared on penny-stock watch lists / TipRanks Dec 10 wrap; not a quantified social-volume measure",
+        ),
         _val(
             "manipulation_assessment", "no_evidence", "hypothesis", "medium",
-            notes="Default: no confirmed manipulation. Suspected≠documented.",
+            notes="Default: no confirmed manipulation. Suspected≠documented. No SEC/FINRA enforcement cited for this window.",
         ),
         _val(
             "alternative_explanations",
-            "Thin float dynamics; news-driven speculative chase; AH liquidity vacuum; feed discrepancies (IEX vs SIP).",
+            "Pre-PR Dec 8 squeeze in thin float; news-driven speculative chase into Dec 9; "
+            "post-PR liquidity vacuum into Dec 10–11; heavy prior dilution / nano-cap float dynamics; "
+            "IEX vs consolidated tape discrepancies on free data feeds.",
             "hypothesis", "medium",
         ),
         _val(
@@ -204,18 +334,25 @@ FAMI_INCIDENT = {
             notes="Paper short entry recorded in ShortLab research ($0.40)",
         ),
         _val(
-            "paper_exit_price", 0.22, "estimate", "medium",
+            "paper_exit_price", 0.23, "estimate", "high",
+            source_url="https://stockanalysis.com/stocks/fami/history/",
             observed_at="2026-12-11",
-            notes="Observed subsequent mark ~$0.22 (not a confirmed official close)",
+            notes="Mark to Dec 11 official close $0.23 (was ~$0.22 informal mark)",
         ),
         _val("paper_position_size", None, "missing"),
         _val("paper_realized_return_pct", None, "missing", notes="Position still research mark, not closed"),
         _val(
-            "paper_unrealized_return_pct", 45.0, "estimate", "high",
-            notes="Gross unrealized on short: (0.40-0.22)/0.40 = 45%. Excludes borrow.",
+            "paper_unrealized_return_pct", 42.5, "estimate", "high",
+            notes="Gross unrealized on short: (0.40 − 0.23) / 0.40 = 42.5%. Excludes borrow.",
         ),
-        _val("paper_mae_pct", None, "missing", notes="Peak adverse while short was toward $2.25 if held through spike"),
-        _val("paper_mfe_pct", 45.0, "estimate", "medium", notes="Favorable mark at $0.22 vs $0.40 entry"),
+        _val(
+            "paper_mae_pct", -462.5, "estimate", "low",
+            notes="If short from $0.40 through Dec 9 high $2.25: (0.40 − 2.25) / 0.40 = −462.5% (adverse). Entry timing vs peak unknown.",
+        ),
+        _val(
+            "paper_mfe_pct", 42.5, "estimate", "medium",
+            notes="Favorable mark at Dec 11 close $0.23 vs $0.40 entry",
+        ),
         _val("paper_borrow_cost_est", None, "missing"),
     ],
 }
@@ -259,38 +396,55 @@ async def seed_catalog(db) -> None:
             (key, name, desc, vtype, unit, cat, formula, source, json.dumps(options), sort, now, now),
         )
 
+    cur = await db.execute("SELECT id, key FROM metric_definitions")
+    key_to_id = {r["key"]: r["id"] for r in await cur.fetchall()}
+
     cur = await db.execute(
         "SELECT id FROM incidents WHERE ticker = ? AND title = ?",
         (FAMI_INCIDENT["ticker"], FAMI_INCIDENT["title"]),
     )
     existing = await cur.fetchone()
     if existing:
-        await db.commit()
-        return
-
-    cur = await db.execute(
-        """
-        INSERT INTO incidents (
-          ticker, company_name, title, spike_start, spike_end, status, notes, tags_json, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            FAMI_INCIDENT["ticker"],
-            FAMI_INCIDENT["company_name"],
-            FAMI_INCIDENT["title"],
-            FAMI_INCIDENT["spike_start"],
-            FAMI_INCIDENT["spike_end"],
-            FAMI_INCIDENT["status"],
-            FAMI_INCIDENT["notes"],
-            json.dumps(FAMI_INCIDENT["tags"]),
-            now,
-            now,
-        ),
-    )
-    incident_id = cur.lastrowid
-
-    cur = await db.execute("SELECT id, key FROM metric_definitions")
-    key_to_id = {r["key"]: r["id"] for r in await cur.fetchall()}
+        incident_id = existing["id"]
+        await db.execute(
+            """
+            UPDATE incidents SET
+              company_name = ?, spike_start = ?, spike_end = ?, status = ?,
+              notes = ?, tags_json = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (
+                FAMI_INCIDENT["company_name"],
+                FAMI_INCIDENT["spike_start"],
+                FAMI_INCIDENT["spike_end"],
+                FAMI_INCIDENT["status"],
+                FAMI_INCIDENT["notes"],
+                json.dumps(FAMI_INCIDENT["tags"]),
+                now,
+                incident_id,
+            ),
+        )
+    else:
+        cur = await db.execute(
+            """
+            INSERT INTO incidents (
+              ticker, company_name, title, spike_start, spike_end, status, notes, tags_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                FAMI_INCIDENT["ticker"],
+                FAMI_INCIDENT["company_name"],
+                FAMI_INCIDENT["title"],
+                FAMI_INCIDENT["spike_start"],
+                FAMI_INCIDENT["spike_end"],
+                FAMI_INCIDENT["status"],
+                FAMI_INCIDENT["notes"],
+                json.dumps(FAMI_INCIDENT["tags"]),
+                now,
+                now,
+            ),
+        )
+        incident_id = cur.lastrowid
 
     for item in FAMI_INCIDENT["values"]:
         mid = key_to_id.get(item["key"])
@@ -304,6 +458,15 @@ async def seed_catalog(db) -> None:
               incident_id, metric_id, value_json, verification_status, confidence,
               source_url, observed_at, available_at, notes, updated_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(incident_id, metric_id) DO UPDATE SET
+              value_json = excluded.value_json,
+              verification_status = excluded.verification_status,
+              confidence = excluded.confidence,
+              source_url = excluded.source_url,
+              observed_at = excluded.observed_at,
+              available_at = excluded.available_at,
+              notes = excluded.notes,
+              updated_at = excluded.updated_at
             """,
             (
                 incident_id,
