@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-terminal-bg: #070b12;
+  --color-terminal-panel: #0d1420;
+  --color-terminal-elevated: #121a28;
+  --color-terminal-border: #1c2738;
+  --color-terminal-fg: #d7e0ef;
+  --color-terminal-muted: #7b8ba5;
+  --color-terminal-accent: #3b82f6;
+  --color-terminal-up: #22c55e;
+  --color-terminal-down: #ef4444;
+  --color-terminal-warn: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: radial-gradient(1200px 600px at 10% -10%, #122038 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #1a1020 0%, transparent 45%),
+    var(--color-terminal-bg);
+  color: var(--color-terminal-fg);
+  overflow: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #243247;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
