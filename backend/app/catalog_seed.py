@@ -96,6 +96,10 @@ def _val(
     }
 
 
+# Bump when seed content must refresh once; later startups only fill missing gaps
+# so user edits via the API are preserved.
+FAMI_SEED_REVISION = "fami-sources-v2"
+
 # FAMI Dec 8–11 2026 — research case with sourced fundamentals + OHLC.
 # Primary sources: FY2025 Form 20-F, Mar 2026 interim, PR Newswire Dec 9 2026,
 # StockAnalysis daily OHLC / statistics (S&P Global).
@@ -282,10 +286,8 @@ FAMI_INCIDENT = {
             notes="Dec 10 close $0.28 vs Dec 9 close $2.25",
         ),
         _val(
-            "return_3d_pct", -89.78, "estimate", "medium",
-            source_url="https://stockanalysis.com/stocks/fami/history/",
-            observed_at="2026-12-11",
-            notes="Only +2 sessions after peak available as of Dec 11 close $0.23; labeled 3d as nearest available window",
+            "return_3d_pct", None, "missing",
+            notes="Needs third trading session after Dec 9 peak close; Dec 11 is only +2 sessions",
         ),
         _val("return_5d_pct", None, "missing", notes="Window still open as of Dec 11 2026"),
         _val("return_10d_pct", None, "missing"),
@@ -396,6 +398,23 @@ async def seed_catalog(db) -> None:
             (key, name, desc, vtype, unit, cat, formula, source, json.dumps(options), sort, now, now),
         )
 
+    await db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS catalog_seed_meta (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        )
+        """
+    )
+    cur = await db.execute(
+        "SELECT value FROM catalog_seed_meta WHERE key = ?",
+        ("fami_incident_revision",),
+    )
+    rev_row = await cur.fetchone()
+    applied_revision = rev_row["value"] if rev_row else None
+    refresh_seed = applied_revision != FAMI_SEED_REVISION
+
     cur = await db.execute("SELECT id, key FROM metric_definitions")
     key_to_id = {r["key"]: r["id"] for r in await cur.fetchall()}
 
@@ -406,24 +425,26 @@ async def seed_catalog(db) -> None:
     existing = await cur.fetchone()
     if existing:
         incident_id = existing["id"]
-        await db.execute(
-            """
-            UPDATE incidents SET
-              company_name = ?, spike_start = ?, spike_end = ?, status = ?,
-              notes = ?, tags_json = ?, updated_at = ?
-            WHERE id = ?
-            """,
-            (
-                FAMI_INCIDENT["company_name"],
-                FAMI_INCIDENT["spike_start"],
-                FAMI_INCIDENT["spike_end"],
-                FAMI_INCIDENT["status"],
-                FAMI_INCIDENT["notes"],
-                json.dumps(FAMI_INCIDENT["tags"]),
-                now,
-                incident_id,
-            ),
-        )
+        if refresh_seed:
+            # One-time revision refresh of the canned case study only.
+            await db.execute(
+                """
+                UPDATE incidents SET
+                  company_name = ?, spike_start = ?, spike_end = ?, status = ?,
+                  notes = ?, tags_json = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    FAMI_INCIDENT["company_name"],
+                    FAMI_INCIDENT["spike_start"],
+                    FAMI_INCIDENT["spike_end"],
+                    FAMI_INCIDENT["status"],
+                    FAMI_INCIDENT["notes"],
+                    json.dumps(FAMI_INCIDENT["tags"]),
+                    now,
+                    incident_id,
+                ),
+            )
     else:
         cur = await db.execute(
             """
@@ -445,6 +466,7 @@ async def seed_catalog(db) -> None:
             ),
         )
         incident_id = cur.lastrowid
+        refresh_seed = True
 
     for item in FAMI_INCIDENT["values"]:
         mid = key_to_id.get(item["key"])
@@ -452,34 +474,77 @@ async def seed_catalog(db) -> None:
             continue
         val = item["value"]
         value_json = None if val is None else json.dumps(val)
+        if refresh_seed:
+            await db.execute(
+                """
+                INSERT INTO incident_metric_values (
+                  incident_id, metric_id, value_json, verification_status, confidence,
+                  source_url, observed_at, available_at, notes, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(incident_id, metric_id) DO UPDATE SET
+                  value_json = excluded.value_json,
+                  verification_status = excluded.verification_status,
+                  confidence = excluded.confidence,
+                  source_url = excluded.source_url,
+                  observed_at = excluded.observed_at,
+                  available_at = excluded.available_at,
+                  notes = excluded.notes,
+                  updated_at = excluded.updated_at
+                """,
+                (
+                    incident_id,
+                    mid,
+                    value_json,
+                    item["verification_status"],
+                    item["confidence"],
+                    item.get("source_url") or "",
+                    item.get("observed_at"),
+                    item.get("available_at"),
+                    item.get("notes") or "",
+                    now,
+                ),
+            )
+        else:
+            # Subsequent startups: only fill gaps; never wipe user research.
+            await db.execute(
+                """
+                INSERT INTO incident_metric_values (
+                  incident_id, metric_id, value_json, verification_status, confidence,
+                  source_url, observed_at, available_at, notes, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(incident_id, metric_id) DO UPDATE SET
+                  value_json = excluded.value_json,
+                  verification_status = excluded.verification_status,
+                  confidence = excluded.confidence,
+                  source_url = excluded.source_url,
+                  observed_at = excluded.observed_at,
+                  available_at = excluded.available_at,
+                  notes = excluded.notes,
+                  updated_at = excluded.updated_at
+                WHERE incident_metric_values.value_json IS NULL
+                   OR incident_metric_values.verification_status = 'missing'
+                """,
+                (
+                    incident_id,
+                    mid,
+                    value_json,
+                    item["verification_status"],
+                    item["confidence"],
+                    item.get("source_url") or "",
+                    item.get("observed_at"),
+                    item.get("available_at"),
+                    item.get("notes") or "",
+                    now,
+                ),
+            )
+
+    if refresh_seed:
         await db.execute(
             """
-            INSERT INTO incident_metric_values (
-              incident_id, metric_id, value_json, verification_status, confidence,
-              source_url, observed_at, available_at, notes, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(incident_id, metric_id) DO UPDATE SET
-              value_json = excluded.value_json,
-              verification_status = excluded.verification_status,
-              confidence = excluded.confidence,
-              source_url = excluded.source_url,
-              observed_at = excluded.observed_at,
-              available_at = excluded.available_at,
-              notes = excluded.notes,
-              updated_at = excluded.updated_at
+            INSERT INTO catalog_seed_meta (key, value, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
             """,
-            (
-                incident_id,
-                mid,
-                value_json,
-                item["verification_status"],
-                item["confidence"],
-                item.get("source_url") or "",
-                item.get("observed_at"),
-                item.get("available_at"),
-                item.get("notes") or "",
-                now,
-            ),
+            ("fami_incident_revision", FAMI_SEED_REVISION, now),
         )
 
     # Default comparison view

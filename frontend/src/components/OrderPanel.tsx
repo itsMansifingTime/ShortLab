@@ -71,21 +71,21 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
 
   const submitTone =
     side === 'sell_short'
-      ? 'bg-terminal-down hover:bg-red-500'
+      ? 'bg-terminal-down hover:brightness-95'
       : side === 'buy' || side === 'buy_to_cover'
-        ? 'bg-terminal-up hover:bg-green-500'
-        : 'bg-terminal-warn hover:bg-amber-500'
+        ? 'bg-terminal-up hover:brightness-95'
+        : 'bg-terminal-warn hover:brightness-95'
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-l border-terminal-border bg-terminal-panel">
+    <aside className="panel-surface flex w-72 shrink-0 flex-col border-l border-terminal-border">
       <div className="border-b border-terminal-border px-3 py-3">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-terminal-muted">
+        <div className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-terminal-muted">
           Ticker
         </div>
         <div className="mt-1 flex items-center gap-2">
-          <span className="font-mono text-2xl font-semibold tracking-tight">{symbol}</span>
+          <span className="font-display text-2xl font-extrabold tracking-tight">{symbol}</span>
           {quote?.feed && (
-            <span className="rounded bg-terminal-warn/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-terminal-warn">
+            <span className="bg-terminal-warn/12 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-terminal-warn">
               {quote.feed} feed
             </span>
           )}
@@ -123,7 +123,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
         }}
         className="flex flex-1 flex-col gap-3 overflow-y-auto p-3"
       >
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-terminal-muted">
+        <div className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-terminal-muted">
           Paper order — choose side, then place
         </div>
         <div className="grid grid-cols-2 gap-1.5">
@@ -132,7 +132,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
               key={s.id}
               type="button"
               onClick={() => setSide(s.id)}
-              className={`rounded border px-2 py-1.5 text-xs font-medium ${
+              className={`border px-2 py-1.5 text-xs font-semibold ${
                 side === s.id
                   ? s.tone
                   : 'border-terminal-border text-terminal-muted hover:bg-terminal-elevated'
@@ -148,7 +148,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
           <input
             value={qty}
             onChange={(e) => setQty(e.target.value)}
-            className="mt-1 w-full rounded border border-terminal-border bg-terminal-elevated px-2 py-1.5 font-mono text-xs outline-none focus:border-terminal-accent"
+            className="mt-1 w-full border border-terminal-border bg-terminal-elevated px-2 py-1.5 font-mono text-xs outline-none focus:border-terminal-accent"
           />
         </label>
 
@@ -157,7 +157,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
           <select
             value={orderType}
             onChange={(e) => setOrderType(e.target.value as OrderType)}
-            className="mt-1 w-full rounded border border-terminal-border bg-terminal-elevated px-2 py-1.5 text-xs text-terminal-fg outline-none"
+            className="mt-1 w-full border border-terminal-border bg-terminal-elevated px-2 py-1.5 text-xs text-terminal-fg outline-none"
           >
             <option value="market">Market</option>
             <option value="limit">Limit</option>
@@ -170,7 +170,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
             <input
               value={limitPrice}
               onChange={(e) => setLimitPrice(e.target.value)}
-              className="mt-1 w-full rounded border border-terminal-border bg-terminal-elevated px-2 py-1.5 font-mono text-xs outline-none focus:border-terminal-accent"
+              className="mt-1 w-full border border-terminal-border bg-terminal-elevated px-2 py-1.5 font-mono text-xs outline-none focus:border-terminal-accent"
             />
           </label>
         )}
@@ -178,7 +178,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
         <button
           type="submit"
           disabled={busy}
-          className={`rounded px-3 py-3 text-sm font-bold tracking-wide text-white disabled:opacity-50 ${submitTone}`}
+          className={`px-3 py-3 font-display text-sm font-bold tracking-wide text-terminal-elevated disabled:opacity-50 ${submitTone}`}
         >
           {busy
             ? 'Filling…'
@@ -186,12 +186,12 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
         </button>
 
         {error && (
-          <div className="rounded border border-terminal-down/40 bg-terminal-down/10 px-2 py-1.5 text-[11px] text-terminal-down">
+          <div className="border border-terminal-down/35 bg-terminal-down/10 px-2 py-1.5 text-[11px] text-terminal-down">
             {error}
           </div>
         )}
         {success && (
-          <div className="rounded border border-terminal-up/40 bg-terminal-up/10 px-2 py-1.5 text-[11px] text-terminal-up">
+          <div className="border border-terminal-up/35 bg-terminal-up/10 px-2 py-1.5 text-[11px] text-terminal-up">
             {success}
           </div>
         )}
@@ -203,7 +203,7 @@ export function OrderPanel({ symbol, quote, onSubmit }: Props) {
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             placeholder="Thesis / entry rationale"
-            className="mt-1 w-full resize-none rounded border border-terminal-border bg-terminal-elevated px-2 py-1.5 text-xs outline-none focus:border-terminal-accent"
+            className="mt-1 w-full resize-none border border-terminal-border bg-terminal-elevated px-2 py-1.5 text-xs outline-none focus:border-terminal-accent"
           />
         </label>
 
@@ -225,8 +225,8 @@ function Stat({
   className?: string
 }) {
   return (
-    <div className={`rounded bg-terminal-elevated px-2 py-1.5 ${className}`}>
-      <div className="text-[10px] uppercase tracking-wider text-terminal-muted">{label}</div>
+    <div className={`border border-terminal-border/70 bg-terminal-elevated px-2 py-1.5 ${className}`}>
+      <div className="text-[10px] uppercase tracking-[0.1em] text-terminal-muted">{label}</div>
       <div className="font-mono text-xs">{value}</div>
     </div>
   )
