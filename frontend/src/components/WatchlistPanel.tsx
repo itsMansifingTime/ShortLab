@@ -46,9 +46,9 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
   }
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-terminal-border bg-terminal-panel">
-      <div className="border-b border-terminal-border px-3 py-2">
-        <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-terminal-muted">
+    <aside className="panel-surface flex w-64 shrink-0 flex-col border-r border-terminal-border">
+      <div className="border-b border-terminal-border px-3 py-2.5">
+        <div className="mb-2 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-terminal-fg">
           Watchlist
         </div>
         <div className="relative mb-2">
@@ -57,7 +57,7 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter…"
-            className="w-full rounded border border-terminal-border bg-terminal-elevated py-1.5 pl-7 pr-2 text-xs outline-none focus:border-terminal-accent"
+            className="w-full border border-terminal-border bg-terminal-elevated py-1.5 pl-7 pr-2 text-xs outline-none focus:border-terminal-accent"
           />
         </div>
         <form onSubmit={handleAdd} className="flex gap-1">
@@ -65,12 +65,12 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
             value={adding}
             onChange={(e) => setAdding(e.target.value.toUpperCase())}
             placeholder="Add ticker"
-            className="min-w-0 flex-1 rounded border border-terminal-border bg-terminal-elevated px-2 py-1.5 font-mono text-xs outline-none focus:border-terminal-accent"
+            className="min-w-0 flex-1 border border-terminal-border bg-terminal-elevated px-2 py-1.5 font-mono text-xs outline-none focus:border-terminal-accent"
           />
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-terminal-accent/20 px-2 text-terminal-accent hover:bg-terminal-accent/30 disabled:opacity-50"
+            className="border border-terminal-accent/30 bg-terminal-accent/10 px-2 text-terminal-accent hover:bg-terminal-accent/20 disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -84,8 +84,8 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
           return (
             <div
               key={item.symbol}
-              className={`group flex cursor-pointer items-start gap-2 border-b border-terminal-border/60 px-3 py-2 hover:bg-terminal-elevated ${
-                active ? 'bg-terminal-elevated' : ''
+              className={`group flex cursor-pointer items-start gap-2 border-b border-terminal-border/50 px-3 py-2.5 hover:bg-terminal-elevated ${
+                active ? 'row-active bg-terminal-elevated' : ''
               }`}
               onClick={() => onSelect(item.symbol)}
             >
@@ -108,7 +108,7 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
               </div>
               <button
                 type="button"
-                className="mt-0.5 hidden rounded p-1 text-terminal-muted hover:bg-terminal-down/20 hover:text-terminal-down group-hover:block"
+                className="mt-0.5 hidden p-1 text-terminal-muted hover:bg-terminal-down/15 hover:text-terminal-down group-hover:block"
                 onClick={(e) => {
                   e.stopPropagation()
                   void onRemove(item.symbol)
@@ -122,7 +122,7 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
       </div>
 
       <div className="border-t border-terminal-border">
-        <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-terminal-muted">
+        <div className="px-3 py-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-terminal-muted">
           Volatility screener
         </div>
         <div className="max-h-40 overflow-y-auto px-2 pb-2">
@@ -131,7 +131,7 @@ export function WatchlistPanel({ items, selected, onSelect, onAdd, onRemove }: P
               key={`scr-${item.symbol}`}
               type="button"
               onClick={() => onSelect(item.symbol)}
-              className="mb-1 flex w-full items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-terminal-elevated"
+              className="mb-1 flex w-full items-center justify-between px-2 py-1 text-left text-xs hover:bg-terminal-elevated"
             >
               <span className="font-mono">{item.symbol}</span>
               <span className={`font-mono ${pnlClass(item.quote!.change_pct)}`}>

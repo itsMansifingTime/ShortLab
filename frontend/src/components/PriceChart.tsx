@@ -32,37 +32,37 @@ export function PriceChart({ bars, symbol }: Props) {
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#7b8ba5',
+        textColor: '#66726a',
         fontFamily: 'IBM Plex Mono, monospace',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: '#152033' },
-        horzLines: { color: '#152033' },
+        vertLines: { color: 'rgba(194, 203, 195, 0.55)' },
+        horzLines: { color: 'rgba(194, 203, 195, 0.55)' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: '#3b82f680', labelBackgroundColor: '#1c2738' },
-        horzLine: { color: '#3b82f680', labelBackgroundColor: '#1c2738' },
+        vertLine: { color: 'rgba(30, 90, 76, 0.45)', labelBackgroundColor: '#1e5a4c' },
+        horzLine: { color: 'rgba(30, 90, 76, 0.45)', labelBackgroundColor: '#1e5a4c' },
       },
       rightPriceScale: {
-        borderColor: '#1c2738',
+        borderColor: '#c2cbc3',
         scaleMargins: { top: 0.08, bottom: 0.22 },
       },
       timeScale: {
-        borderColor: '#1c2738',
+        borderColor: '#c2cbc3',
         timeVisible: true,
         secondsVisible: false,
       },
     })
 
     const candles = chart.addSeries(CandlestickSeries, {
-      upColor: '#22c55e',
-      downColor: '#ef4444',
-      borderUpColor: '#22c55e',
-      borderDownColor: '#ef4444',
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
+      upColor: '#2a6b45',
+      downColor: '#a83d36',
+      borderUpColor: '#2a6b45',
+      borderDownColor: '#a83d36',
+      wickUpColor: '#2a6b45',
+      wickDownColor: '#a83d36',
     })
 
     const volume = chart.addSeries(HistogramSeries, {
@@ -105,7 +105,7 @@ export function PriceChart({ bars, symbol }: Props) {
     const volumeData: HistogramData<Time>[] = bars.map((b) => ({
       time: b.time as Time,
       value: b.volume,
-      color: b.close >= b.open ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)',
+      color: b.close >= b.open ? 'rgba(42,107,69,0.32)' : 'rgba(168,61,54,0.32)',
     }))
 
     candleRef.current.setData(candleData)

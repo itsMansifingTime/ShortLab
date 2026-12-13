@@ -185,11 +185,11 @@ export default function App() {
   }, [symbol, mode, refreshPortfolio, refreshWatchlist])
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="app-shell flex h-full flex-col">
       <TopBar account={account} symbol={symbol} view={view} onViewChange={setView} />
 
       {banner && (
-        <div className="shrink-0 border-b border-terminal-warn/30 bg-terminal-warn/10 px-4 py-1.5 text-xs text-terminal-warn">
+        <div className="shrink-0 border-b border-terminal-warn/25 bg-terminal-warn/10 px-4 py-1.5 text-xs text-terminal-warn">
           {banner}
           <button type="button" className="ml-3 underline" onClick={() => setBanner(null)}>
             dismiss
@@ -218,8 +218,8 @@ export default function App() {
             />
 
             <main className="flex min-w-0 flex-1 flex-col">
-              <div className="flex flex-wrap items-center gap-2 border-b border-terminal-border bg-terminal-panel/60 px-3 py-1.5">
-                <span className="font-mono text-sm font-semibold">{symbol}</span>
+              <div className="panel-surface flex flex-wrap items-center gap-2 border-b border-terminal-border px-3 py-2">
+                <span className="font-display text-sm font-bold tracking-wide">{symbol}</span>
 
                 <ToggleGroup
                   value={mode}
@@ -246,7 +246,7 @@ export default function App() {
                   <div className="flex items-center gap-1 text-[11px] text-terminal-muted">
                     <button
                       type="button"
-                      className="rounded border border-terminal-border px-2 py-1 hover:bg-terminal-elevated"
+                      className="border border-terminal-border bg-terminal-elevated px-2 py-1 hover:border-terminal-accent/40"
                       onClick={() => {
                         setReplayStart(FAMI_REPLAY.start)
                         setReplayEnd(FAMI_REPLAY.end)
@@ -261,14 +261,14 @@ export default function App() {
                       type="text"
                       value={replayStart}
                       onChange={(e) => setReplayStart(e.target.value)}
-                      className="w-40 rounded border border-terminal-border bg-terminal-elevated px-1.5 py-1 font-mono text-[10px]"
+                      className="w-40 border border-terminal-border bg-terminal-elevated px-1.5 py-1 font-mono text-[10px]"
                     />
                     <span>→</span>
                     <input
                       type="text"
                       value={replayEnd}
                       onChange={(e) => setReplayEnd(e.target.value)}
-                      className="w-40 rounded border border-terminal-border bg-terminal-elevated px-1.5 py-1 font-mono text-[10px]"
+                      className="w-40 border border-terminal-border bg-terminal-elevated px-1.5 py-1 font-mono text-[10px]"
                     />
                   </div>
                 )}
@@ -276,7 +276,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void loadChart(true)}
-                  className="ml-auto inline-flex items-center gap-1 rounded border border-terminal-border px-2 py-1 text-[11px] text-terminal-muted hover:bg-terminal-elevated hover:text-terminal-fg"
+                  className="ml-auto inline-flex items-center gap-1 border border-terminal-border bg-terminal-elevated px-2.5 py-1 text-[11px] text-terminal-muted hover:border-terminal-accent/50 hover:text-terminal-fg"
                 >
                   <RefreshCw className={`h-3 w-3 ${loadingChart ? 'animate-spin' : ''}`} />
                   Refresh
@@ -284,13 +284,13 @@ export default function App() {
               </div>
 
               {barStats && (
-                <div className="border-b border-terminal-border/60 px-3 py-1 font-mono text-[10px] text-terminal-muted">
+                <div className="border-b border-terminal-border/70 px-3 py-1 font-mono text-[10px] text-terminal-muted">
                   {mode === 'delayed' ? 'Delayed Basic SIP/BOATS · ' : 'Historical replay · '}
                   {barStats}
                 </div>
               )}
 
-              <div className="relative min-h-0 flex-1 bg-terminal-bg/40 p-1">
+              <div className="relative min-h-0 flex-1 bg-terminal-elevated/50 p-2">
                 {chartError ? (
                   <div className="flex h-full items-center justify-center p-6 text-center text-sm text-terminal-muted">
                     <div>
@@ -355,16 +355,16 @@ function ToggleGroup<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="flex rounded border border-terminal-border">
+    <div className="flex overflow-hidden border border-terminal-border bg-terminal-elevated">
       {options.map((opt) => (
         <button
           key={opt.id}
           type="button"
           onClick={() => onChange(opt.id)}
-          className={`px-2.5 py-1 text-[11px] font-mono ${
+          className={`px-2.5 py-1 font-mono text-[11px] ${
             value === opt.id
-              ? 'bg-terminal-accent/20 text-terminal-accent'
-              : 'text-terminal-muted hover:bg-terminal-elevated'
+              ? 'bg-terminal-accent text-terminal-elevated'
+              : 'text-terminal-muted hover:bg-terminal-bg/60 hover:text-terminal-fg'
           }`}
         >
           {opt.label}

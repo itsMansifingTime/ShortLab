@@ -139,7 +139,7 @@ export function BottomPanel({
 
   return (
     <section
-      className="relative flex shrink-0 flex-col border-t border-terminal-border bg-terminal-panel"
+      className="panel-surface relative flex shrink-0 flex-col border-t border-terminal-border"
       style={{ height }}
     >
       <div
@@ -318,29 +318,30 @@ export function BottomPanel({
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="eq" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#1e5a4c" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#1e5a4c" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="t" tick={{ fill: '#7b8ba5', fontSize: 10 }} minTickGap={40} />
+                  <XAxis dataKey="t" tick={{ fill: '#66726a', fontSize: 10 }} minTickGap={40} />
                   <YAxis
-                    tick={{ fill: '#7b8ba5', fontSize: 10 }}
+                    tick={{ fill: '#66726a', fontSize: 10 }}
                     domain={['auto', 'auto']}
                     width={70}
                     tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
                   />
                   <Tooltip
                     contentStyle={{
-                      background: '#121a28',
-                      border: '1px solid #1c2738',
+                      background: '#fbfcfb',
+                      border: '1px solid #c2cbc3',
                       fontSize: 12,
+                      color: '#1a241d',
                     }}
                     formatter={(value) => fmtMoney(Number(value ?? 0))}
                   />
                   <Area
                     type="monotone"
                     dataKey="equity"
-                    stroke="#3b82f6"
+                    stroke="#1e5a4c"
                     fill="url(#eq)"
                     strokeWidth={2}
                   />

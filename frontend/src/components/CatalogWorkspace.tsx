@@ -146,8 +146,8 @@ export function CatalogWorkspace() {
   const activeMetrics = metrics.filter((m) => !m.archived)
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-terminal-bg/40">
-      <div className="flex items-center gap-1 border-b border-terminal-border bg-terminal-panel px-3">
+    <div className="app-shell flex min-h-0 flex-1 flex-col">
+      <div className="panel-surface flex items-center gap-1 border-b border-terminal-border px-3">
         {(
           [
             ['incidents', 'Incidents'],
@@ -160,13 +160,18 @@ export function CatalogWorkspace() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`px-3 py-2 text-xs ${
+            className={`relative px-3 py-2.5 text-xs font-semibold tracking-wide ${
               tab === id
-                ? 'border-b-2 border-terminal-accent text-terminal-fg'
+                ? 'text-terminal-accent'
                 : 'text-terminal-muted hover:text-terminal-fg'
             }`}
           >
             {label}
+            <span
+              className={`absolute inset-x-2 bottom-0 h-[2px] origin-left bg-terminal-accent transition-transform duration-300 ${
+                tab === id ? 'scale-x-100' : 'scale-x-0'
+              }`}
+            />
           </button>
         ))}
         <span className="ml-auto text-[10px] text-terminal-muted">
@@ -182,43 +187,43 @@ export function CatalogWorkspace() {
 
       {tab === 'incidents' && (
         <div className="grid min-h-0 flex-1 grid-cols-[280px_1fr]">
-          <aside className="overflow-y-auto border-r border-terminal-border bg-terminal-panel">
+          <aside className="panel-surface overflow-y-auto border-r border-terminal-border">
             {incidents.map((inc) => (
               <button
                 key={inc.id}
                 type="button"
                 onClick={() => setSelectedId(inc.id)}
-                className={`block w-full border-b border-terminal-border/60 px-3 py-2 text-left hover:bg-terminal-elevated ${
-                  selectedId === inc.id ? 'bg-terminal-elevated' : ''
+                className={`block w-full border-b border-terminal-border/50 px-3 py-2.5 text-left hover:bg-terminal-elevated ${
+                  selectedId === inc.id ? 'row-active bg-terminal-elevated' : ''
                 }`}
               >
-                <div className="font-mono text-sm font-semibold">{inc.ticker}</div>
+                <div className="font-display text-sm font-bold tracking-wide">{inc.ticker}</div>
                 <div className="truncate text-[11px] text-terminal-muted">{inc.title}</div>
-                <div className="mt-0.5 text-[10px] uppercase tracking-wider text-terminal-warn">
+                <div className="mt-0.5 text-[10px] uppercase tracking-[0.12em] text-terminal-warn">
                   {inc.status}
                 </div>
               </button>
             ))}
           </aside>
 
-          <div className="min-h-0 overflow-y-auto p-4">
+          <div className="min-h-0 overflow-y-auto bg-terminal-elevated/35 p-5">
             {!detail ? (
               <p className="text-sm text-terminal-muted">Select an incident</p>
             ) : (
               <>
-                <div className="mb-4">
-                  <h2 className="text-lg font-semibold">{detail.title}</h2>
+                <div className="mb-5">
+                  <h2 className="font-display text-xl font-extrabold tracking-tight">{detail.title}</h2>
                   <p className="text-xs text-terminal-muted">
                     {detail.company_name} · {detail.spike_start || '?'} → {detail.spike_end || '?'}
                   </p>
-                  <p className="mt-2 max-w-3xl text-xs leading-relaxed text-terminal-fg/80">
+                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-terminal-fg/85">
                     {detail.notes}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1">
+                  <div className="mt-3 flex flex-wrap gap-1.5">
                     {(detail.tags || []).map((t) => (
                       <span
                         key={t}
-                        className="rounded bg-terminal-elevated px-1.5 py-0.5 text-[10px] text-terminal-muted"
+                        className="border border-terminal-border bg-terminal-panel px-1.5 py-0.5 text-[10px] text-terminal-muted"
                       >
                         {t}
                       </span>
@@ -228,18 +233,18 @@ export function CatalogWorkspace() {
 
                 {metricsByCategory.map(([cat, list]) => (
                   <section key={cat} className="mb-6">
-                    <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-terminal-muted">
+                    <h3 className="mb-2 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-terminal-muted">
                       {cat.replaceAll('_', ' ')}
                     </h3>
-                    <div className="overflow-x-auto rounded border border-terminal-border">
-                      <table className="w-full text-left text-xs">
-                        <thead className="bg-terminal-elevated text-[10px] uppercase tracking-wider text-terminal-muted">
+                    <div className="overflow-x-auto border border-terminal-border bg-terminal-panel/80">
+                      <table className="w-full text-left text-[13px] leading-snug">
+                        <thead className="bg-terminal-elevated text-[11px] uppercase tracking-[0.08em] text-terminal-muted">
                           <tr>
-                            <th className="px-2 py-1.5">Metric</th>
-                            <th className="px-2 py-1.5">Value</th>
-                            <th className="px-2 py-1.5">Status</th>
-                            <th className="px-2 py-1.5">Confidence</th>
-                            <th className="px-2 py-1.5">Notes / source</th>
+                            <th className="px-2.5 py-2">Metric</th>
+                            <th className="px-2.5 py-2">Value</th>
+                            <th className="px-2.5 py-2">Status</th>
+                            <th className="px-2.5 py-2">Confidence</th>
+                            <th className="px-2.5 py-2">Notes / source</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -250,26 +255,28 @@ export function CatalogWorkspace() {
                                 key={m.key}
                                 className="border-t border-terminal-border/50 align-top hover:bg-terminal-elevated/40"
                               >
-                                <td className="px-2 py-1.5">
-                                  <div className="font-medium">{m.name}</div>
-                                  <div className="font-mono text-[10px] text-terminal-muted">
+                                <td className="px-2.5 py-2">
+                                  <div className="font-medium text-terminal-fg">{m.name}</div>
+                                  <div className="mt-0.5 text-[11px] text-terminal-muted">
                                     {m.key}
                                     {m.value_type === 'calculated' ? ' · calc' : ''}
                                   </div>
                                 </td>
-                                <td className="px-2 py-1.5 font-mono">
+                                <td className="table-num px-2.5 py-2 text-[14px] font-semibold text-terminal-fg">
                                   {formatCell(mv?.value, m.value_type)}
                                   {m.unit ? (
-                                    <span className="ml-1 text-terminal-muted">{m.unit}</span>
+                                    <span className="ml-1 text-[12px] font-normal text-terminal-muted">
+                                      {m.unit}
+                                    </span>
                                   ) : null}
                                 </td>
-                                <td className={`px-2 py-1.5 ${statusTone(mv?.verification_status)}`}>
+                                <td className={`px-2.5 py-2 text-[12px] ${statusTone(mv?.verification_status)}`}>
                                   {mv?.verification_status || 'missing'}
                                 </td>
-                                <td className="px-2 py-1.5 text-terminal-muted">
+                                <td className="px-2.5 py-2 text-[12px] text-terminal-muted">
                                   {mv?.confidence || 'unknown'}
                                 </td>
-                                <td className="px-2 py-1.5 text-terminal-muted">
+                                <td className="px-2.5 py-2 text-[12px] leading-relaxed text-terminal-muted">
                                   <div>{mv?.notes || m.description}</div>
                                   {mv?.source_url ? (
                                     <a
@@ -578,12 +585,12 @@ export function CatalogWorkspace() {
           </div>
 
           <div className="min-h-0 flex-1 overflow-auto rounded border border-terminal-border">
-            <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-terminal-elevated text-[10px] uppercase text-terminal-muted">
+            <table className="w-full text-left text-[13px]">
+              <thead className="sticky top-0 bg-terminal-elevated text-[11px] uppercase tracking-[0.06em] text-terminal-muted">
                 <tr>
-                  <th className="px-2 py-1">Incident</th>
+                  <th className="px-2.5 py-2">Incident</th>
                   {compareKeys.map((k) => (
-                    <th key={k} className="px-2 py-1 font-mono">
+                    <th key={k} className="px-2.5 py-2 font-medium">
                       {k}
                     </th>
                   ))}
@@ -592,16 +599,16 @@ export function CatalogWorkspace() {
               <tbody>
                 {compareRows.map((row) => (
                   <tr key={row.incident.id} className="border-t border-terminal-border/50">
-                    <td className="px-2 py-1">
-                      <div className="font-mono font-semibold">{row.incident.ticker}</div>
-                      <div className="max-w-[180px] truncate text-[10px] text-terminal-muted">
+                    <td className="px-2.5 py-2">
+                      <div className="font-semibold">{row.incident.ticker}</div>
+                      <div className="max-w-[180px] truncate text-[11px] text-terminal-muted">
                         {row.incident.title}
                       </div>
                     </td>
                     {compareKeys.map((k) => {
                       const type = metrics.find((m) => m.key === k)?.value_type
                       return (
-                        <td key={k} className="px-2 py-1 font-mono">
+                        <td key={k} className="table-num px-2.5 py-2 text-[14px] font-semibold">
                           <span className={statusTone(row.meta[k]?.verification_status)}>
                             {formatCell(row.values[k], type)}
                           </span>
